@@ -1,0 +1,11 @@
+data:
+  seed: 42
+  freq: D
+output:
+  figures_dir: images
+  figure_format: png
+  figure_dpi: 300
+  font_family: serif
+  figsize:
+  - 12
+  - 6

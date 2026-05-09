@@ -22,6 +22,23 @@ Output
     forestry_outputs/anomaly_detection_temperature.png
 """
 
+import logging
+
+def load_config(config_path=None):
+    """Load configuration from YAML file."""
+    if config_path is None:
+        config_path = Path(__file__).parent / 'config.yaml'
+    if not config_path.exists():
+        return {}
+    with open(config_path) as _f:
+        import yaml as _yaml
+        return _yaml.safe_load(_f) or {}
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 def align_temporal_data(df_dict, target_freq='D'):
     """
     Align multiple time series to common frequency
@@ -187,7 +204,7 @@ def load_forestry_data(cfg: ForestryConfig) -> pd.DataFrame:
     data_path = Path(cfg.data_path)
     
     if not data_path.exists():
-        print(f"NOTE: {cfg.data_path} not found. Generating synthetic data.")
+        logger.info(f"NOTE: {cfg.data_path} not found. Generating synthetic data.")
         return generate_synthetic_forest_data(cfg)
     
     # Load real data
@@ -213,7 +230,7 @@ def generate_synthetic_forest_data(cfg: ForestryConfig) -> pd.DataFrame:
     - Wind speed (random)
     - Fire risk (derived from climate variables)
     """
-    np.random.seed(42)
+    np.random.seed(config.get('data', {}).get('seed', 42))
     
     # Generate 5 years of daily data
     dates = pd.date_range('2020-01-01', '2024-12-31', freq='D')
@@ -428,6 +445,7 @@ def isolation_forest_anomaly_detection(df: pd.DataFrame,
 
 import matplotlib.pyplot as plt
 import seaborn as sns
+import yaml
 
 # Configure matplotlib for publication-quality figures
 plt.rcParams.update({
@@ -441,7 +459,7 @@ plt.rcParams.update({
 
 def plot_arima_forecast(results: dict, output_path: str):
     """Plot ARIMA forecast results"""
-    fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=tuple(config.get('output', {}).get('figsize', [12, 6])))
     
     # Plot training data
     ax.plot(results['train'].index, results['train'].values, 
@@ -515,38 +533,38 @@ def main():
     output_dir.mkdir(exist_ok=True)
     
     # Load data
-    print("Loading forestry data...")
+    logger.info("Loading forestry data...")
     df = load_forestry_data(cfg)
-    print(f"Loaded {len(df)} observations from {df.index.min().date()} to {df.index.max().date()}")
+    logger.info(f"Loaded {len(df)} observations from {df.index.min().date()} to {df.index.max().date()}")
     
     # 1. ARIMA Forecasting for Biomass
-    print("\n1. ARIMA Biomass Forecasting...")
+    logger.info("\n1. ARIMA Biomass Forecasting...")
     arima_results = arima_forecast(df['biomass'], cfg)
-    print(f"   MAE: {arima_results['mae']:.2f} Mg/ha")
-    print(f"   RMSE: {arima_results['rmse']:.2f} Mg/ha")
-    print(f"   MAPE: {arima_results['mape']:.2f}%")
+    logger.info(f"   MAE: {arima_results['mae']:.2f} Mg/ha")
+    logger.info(f"   RMSE: {arima_results['rmse']:.2f} Mg/ha")
+    logger.info(f"   MAPE: {arima_results['mape']:.2f}%")
     plot_arima_forecast(arima_results, output_dir / 'arima_biomass_forecast.png')
     
     # 2. Random Forest Fire Risk Classification
-    print("\n2. Random Forest Fire Risk Prediction...")
+    logger.info("\n2. Random Forest Fire Risk Prediction...")
     rf_features = ['temperature', 'humidity', 'wind_speed']
     rf_results = random_forest_classification(df, 'fire_risk', rf_features, cfg)
-    print(f"   Accuracy: {rf_results['accuracy']:.2f}")
-    print("\n   Feature Importance:")
-    print(rf_results['feature_importance'])
+    logger.info(f"   Accuracy: {rf_results['accuracy']:.2f}")
+    logger.info("\n   Feature Importance:")
+    logger.info(rf_results['feature_importance'])
     plot_feature_importance(rf_results['feature_importance'], 
                            output_dir / 'fire_risk_feature_importance.png')
     
     # 3. Isolation Forest Anomaly Detection
-    print("\n3. Isolation Forest Anomaly Detection...")
+    logger.info("\n3. Isolation Forest Anomaly Detection...")
     if_features = ['temperature', 'humidity', 'wind_speed', 'ndvi']
     if_results = isolation_forest_anomaly_detection(df, if_features, cfg)
-    print(f"   Detected {if_results['n_anomalies']} anomalies ({if_results['anomaly_rate']:.1%} of data)")
+    logger.info(f"   Detected {if_results['n_anomalies']} anomalies ({if_results['anomaly_rate']:.1%} of data)")
     plot_anomalies(if_results['df_with_anomalies'], 'temperature', 
                    output_dir / 'anomaly_detection_temperature.png')
     
-    print(f"\nAll outputs saved to {output_dir}/")
-    print("Analysis complete.")
+    logger.info(f"\nAll outputs saved to {output_dir}/")
+    logger.info("Analysis complete.")
 
 if __name__ == "__main__":
     main()
