@@ -22,6 +22,7 @@ Output
     forestry_outputs/anomaly_detection_temperature.png
 """
 
+import signalplot
 import logging
 
 def load_config(config_path=None):
@@ -448,14 +449,7 @@ import seaborn as sns
 import yaml
 
 # Configure matplotlib for publication-quality figures
-plt.rcParams.update({
-    'font.family': 'serif',
-    'font.size': 10,
-    'axes.linewidth': 0.8,
-    'axes.spines.top': False,
-    'axes.spines.right': False,
-    'figure.dpi': 300
-})
+signalplot.apply(font_family='serif')
 
 def plot_arima_forecast(results: dict, output_path: str, plot: bool = False):
     """Plot ARIMA forecast results"""
