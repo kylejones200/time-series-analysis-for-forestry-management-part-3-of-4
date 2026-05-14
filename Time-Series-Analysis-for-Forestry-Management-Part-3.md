@@ -1,6 +1,6 @@
 # Time Series Analysis for Forestry Management (Part 3 of 4): Advanced Techniques
 
-**Note**: This article contains conceptual material and code examples for forestry time series analysis using advanced techniques.
+Note: This article contains conceptual material and code examples for forestry time series analysis using advanced techniques.
 
 ## Introduction
 
@@ -14,15 +14,15 @@ Anomaly detection identifies unusual patterns that deviate from expected behavio
 
 ### Common Anomaly Detection Methods
 
-1. **Statistical Methods**: Z-scores, moving averages, STL decomposition
-2. **Machine Learning Methods**: Isolation Forest, One-Class SVM, Autoencoders
-3. **Time Series Methods**: ARIMA residuals, Prophet anomaly detection
+1. Statistical Methods: Z-scores, moving averages, STL decomposition
+2. Machine Learning Methods: Isolation Forest, One-Class SVM, Autoencoders
+3. Time Series Methods: ARIMA residuals, Prophet anomaly detection
 
 ### Example: Detecting Wildfire Events
 
 Anomaly detection can identify sudden temperature spikes or NDVI (vegetation index) drops that indicate wildfires.
 
-**Python Implementation** (see `forestry_part4_example.py` for working code):
+Python Implementation (see `forestry_part4_example.py` for working code):
 
 ```python
 import pandas as pd
@@ -58,7 +58,7 @@ LSTMs are an advanced type of RNN that solve the vanishing gradient problem, ena
 
 LSTMs can forecast tree growth rates based on historical climate data, soil conditions, and seasonal patterns.
 
-**Python Implementation** (requires TensorFlow/Keras):
+Python Implementation (requires TensorFlow/Keras):
 
 ```python
 from tensorflow.keras.models import Sequential
@@ -83,7 +83,7 @@ model.fit(X_train, y_train, epochs=50, batch_size=32)
 predictions = model.predict(X_test)
 ```
 
-**⚠️ Data Requirements**: Requires historical forestry data with features like temperature, precipitation, soil moisture, and tree growth measurements.
+⚠️ Data Requirements: Requires historical forestry data with features like temperature, precipitation, soil moisture, and tree growth measurements.
 
 ## 3. Transformer Architectures
 
@@ -95,7 +95,7 @@ Transformers use self-attention mechanisms to capture long-range dependencies wi
 
 Transformers can analyze multiple simultaneous indicators (temperature, precipitation, pest populations, NDVI) to predict forest health.
 
-**Note**: Implementing transformers requires advanced deep learning frameworks and substantial computational resources.
+Note: Implementing transformers requires advanced deep learning frameworks and substantial computational resources.
 
 ## 4. Spatial Time Series Analysis
 
@@ -105,15 +105,15 @@ Spatial time series combines geographic location with temporal patterns—essent
 
 ### Key Concepts
 
-- **Spatial Autocorrelation**: Nearby locations tend to have similar values
-- **Spatiotemporal Kriging**: Interpolating missing values using spatial and temporal information
-- **Geographically Weighted Regression**: Regression coefficients vary by location
+- Spatial Autocorrelation: Nearby locations tend to have similar values
+- Spatiotemporal Kriging: Interpolating missing values using spatial and temporal information
+- Geographically Weighted Regression: Regression coefficients vary by location
 
 ### Application: Modeling Regional Deforestation
 
 Spatial time series can identify deforestation hotspots and predict future at-risk areas.
 
-**Python Implementation** (conceptual):
+Python Implementation (conceptual):
 
 ```python
 import geopandas as gpd
@@ -145,15 +145,15 @@ Climate change drives shifts in:
 
 ### Time Series Analysis for Climate Impact
 
-1. **Trend Analysis**: Identify long-term temperature and precipitation changes
-2. **Change Point Detection**: Find when ecosystems shifted to new regimes
-3. **Scenario Modeling**: Project future conditions under different climate scenarios
+1. Trend Analysis: Identify long-term temperature and precipitation changes
+2. Change Point Detection: Find when ecosystems shifted to new regimes
+3. Scenario Modeling: Project future conditions under different climate scenarios
 
 ### Application: Projecting Fire Risk
 
 Combining historical fire data with climate projections helps predict future fire-prone periods.
 
-**Python Implementation**:
+Python Implementation:
 
 ```python
 from statsmodels.tsa.arima.model import ARIMA
@@ -189,23 +189,23 @@ Animated plots show temporal evolution of forest conditions.
 
 ## Key Takeaways
 
-- **Anomaly Detection**: Identifies critical events like fires, pests, and illegal logging
-- **Deep Learning**: LSTMs and Transformers capture complex temporal patterns
-- **Spatial Analysis**: Combines geography with time series for regional insights
-- **Climate Modeling**: Projects future forest conditions under climate change
+- Anomaly Detection: Identifies critical events like fires, pests, and illegal logging
+- Deep Learning: LSTMs and Transformers capture complex temporal patterns
+- Spatial Analysis: Combines geography with time series for regional insights
+- Climate Modeling: Projects future forest conditions under climate change
 
 ## Data Sources for Production Use
 
-- **US Forest Service FIA Database**: https://www.fia.fs.fed.us/
-- **MODIS Satellite Data**: https://modis.gsfc.nasa.gov/
-- **Landsat Imagery**: https://landsat.gsfc.nasa.gov/
-- **Climate Data (ERA5)**: https://www.ecmwf.int/
-- **Fire Data (FIRMS)**: https://firms.modaps.eosdis.nasa.gov/
+- US Forest Service FIA Database: https://www.fia.fs.fed.us/
+- MODIS Satellite Data: https://modis.gsfc.nasa.gov/
+- Landsat Imagery: https://landsat.gsfc.nasa.gov/
+- Climate Data (ERA5): https://www.ecmwf.int/
+- Fire Data (FIRMS): https://firms.modaps.eosdis.nasa.gov/
 
 ## Next Steps
 
 Part 4 covers building production data pipelines, automation, cloud deployment, and ethical considerations for forestry time series analysis.
 
-**See also**:
+See also:
 - `forestry_part4_example.py` for working code examples
 - `wildfire_analysis_palisades_eaton.py` for fire risk modeling

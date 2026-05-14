@@ -1,7 +1,7 @@
 # Time Series Analysis for Forestry Management Part 3 of 4
 
-**Published:** draft
-**Medium:** [https://medium.com/@kyle-t-jones/time-series-analysis-for-forestry-management-part-3-of-4-a7223caa8660](https://medium.com/@kyle-t-jones/time-series-analysis-for-forestry-management-part-3-of-4-a7223caa8660)
+Published: draft
+Medium: [https://medium.com/@kyle-t-jones/time-series-analysis-for-forestry-management-part-3-of-4-a7223caa8660](https://medium.com/@kyle-t-jones/time-series-analysis-for-forestry-management-part-3-of-4-a7223caa8660)
 
 ## About
 

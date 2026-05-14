@@ -1,7 +1,7 @@
 # Time Series Analysis for Forestry Management (Part 3 of 4) Advanced Techniques and Applications
 
 ### Time Series Analysis for Forestry Management (Part 3 of 4)
-#### **Advanced Techniques and Applications**
+#### Advanced Techniques and Applications
 ### Anomaly Detection in Forestry Data
 The ability to detect anomalies in forestry data is crucial for monitoring ecosystem health, preventing illegal activities, and responding to environmental changes. Time series methods play a significant role in identifying deviations from normal patterns.
 
