@@ -231,7 +231,7 @@ def generate_synthetic_forest_data(cfg: ForestryConfig) -> pd.DataFrame:
     - Wind speed (random)
     - Fire risk (derived from climate variables)
     """
-    np.random.seed(config.get('data', {}).get('seed', 42))
+    np.random.seed(42)
     
     # Generate 5 years of daily data
     dates = pd.date_range('2020-01-01', '2024-12-31', freq='D')
