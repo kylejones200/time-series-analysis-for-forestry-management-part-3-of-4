@@ -496,7 +496,7 @@ def plot_anomalies(df_with_anomalies: pd.DataFrame,
                    value_col: str,
                    output_path: str):
     """Plot time series with anomalies highlighted"""
-                   if plot:
+    if plot:
         fig, ax = plt.subplots(figsize=(14, 6))
     
     # Normal points
