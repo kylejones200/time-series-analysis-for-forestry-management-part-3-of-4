@@ -467,108 +467,114 @@ signalplot.apply(font_family="serif")
 
 def plot_arima_forecast(results: dict, output_path: str, plot: bool = False):
     """Plot ARIMA forecast results"""
-    if plot:
-        fig, ax = plt.subplots(
-            figsize=tuple(config.get("output", {}).get("figsize", [12, 6]))
-        )
+    if not plot:
+        return
 
-        # Plot training data
-        ax.plot(
-            results["train"].index,
-            results["train"].values,
-            label="Training Data",
-            color="black",
-            linewidth=1,
-        )
+    fig, ax = plt.subplots(
+        figsize=tuple(config.get("output", {}).get("figsize", [12, 6]))
+    )
 
-        # Plot test data
-        ax.plot(
-            results["test"].index,
-            results["test"].values,
-            label="Actual",
-            color="forestgreen",
-            linewidth=1.5,
-        )
+    # Plot training data
+    ax.plot(
+        results["train"].index,
+        results["train"].values,
+        label="Training Data",
+        color="black",
+        linewidth=1,
+    )
 
-        # Plot forecast
-        ax.plot(
-            results["test"].index,
-            results["forecast"].values,
-            label="ARIMA Forecast",
-            color="red",
-            linestyle="--",
-            linewidth=1.5,
-        )
+    # Plot test data
+    ax.plot(
+        results["test"].index,
+        results["test"].values,
+        label="Actual",
+        color="forestgreen",
+        linewidth=1.5,
+    )
 
-        ax.set_xlabel("Date")
-        ax.set_ylabel("Biomass (Mg/ha)")
-        ax.set_title(
-            f"ARIMA Biomass Forecast (MAE: {results['mae']:.2f}, MAPE: {results['mape']:.2f}%)"
-        )
-        ax.legend(frameon=False)
+    # Plot forecast
+    ax.plot(
+        results["test"].index,
+        results["forecast"].values,
+        label="ARIMA Forecast",
+        color="red",
+        linestyle="--",
+        linewidth=1.5,
+    )
 
-        plt.tight_layout()
-        plt.savefig(output_path, dpi=300, bbox_inches="tight")
-        plt.close()
+    ax.set_xlabel("Date")
+    ax.set_ylabel("Biomass (Mg/ha)")
+    ax.set_title(
+        f"ARIMA Biomass Forecast (MAE: {results['mae']:.2f}, MAPE: {results['mape']:.2f}%)"
+    )
+    ax.legend(frameon=False)
+
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.close()
 
 
 def plot_feature_importance(
     feature_importance: pd.DataFrame, output_path: str, plot: bool = False
 ):
     """Plot Random Forest feature importance"""
-    if plot:
-        fig, ax = plt.subplots(figsize=(8, 6))
+    if not plot:
+        return
 
-        ax.barh(
-            feature_importance["feature"],
-            feature_importance["importance"],
-            color="steelblue",
-        )
-        ax.set_xlabel("Importance")
-        ax.set_title("Feature Importance for Fire Risk Prediction")
-        ax.invert_yaxis()
+    fig, ax = plt.subplots(figsize=(8, 6))
 
-        plt.tight_layout()
-        plt.savefig(output_path, dpi=300, bbox_inches="tight")
-        plt.close()
+    ax.barh(
+        feature_importance["feature"],
+        feature_importance["importance"],
+        color="steelblue",
+    )
+    ax.set_xlabel("Importance")
+    ax.set_title("Feature Importance for Fire Risk Prediction")
+    ax.invert_yaxis()
+
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.close()
 
 
 def plot_anomalies(df_with_anomalies: pd.DataFrame, value_col: str, output_path: str):
     """Plot time series with anomalies highlighted"""
-    if plot:
-        fig, ax = plt.subplots(figsize=(14, 6))
+    if not plot:
+        return
 
-        # Normal points
-        normal = df_with_anomalies[df_with_anomalies["anomaly"] == 1]
-        ax.plot(
-            normal.index,
-            normal[value_col],
-            color="black",
-            linewidth=0.8,
-            label="Normal",
-        )
+    fig, ax = plt.subplots(figsize=(14, 6))
 
-        # Anomalies
-        anomalies = df_with_anomalies[df_with_anomalies["anomaly"] == -1]
-        ax.scatter(
-            anomalies.index,
-            anomalies[value_col],
-            color="red",
-            s=30,
-            zorder=5,
-            label="Anomaly",
-        )
+    # Normal points
+    normal = df_with_anomalies[df_with_anomalies["anomaly"] == 1]
+    ax.plot(
+        normal.index,
+        normal[value_col],
+        color="black",
+        linewidth=0.8,
+        label="Normal",
+    )
 
-        ax.set_xlabel("Date")
-        ax.set_ylabel(value_col.replace("_", " ").title())
-        ax.set_title(
-            f"Anomaly Detection in {value_col.replace('_', ' ').title()} (n={len(anomalies)})"
-        )
-        ax.legend(frameon=False)
+    # Anomalies
+    anomalies = df_with_anomalies[df_with_anomalies["anomaly"] == -1]
+    ax.scatter(
+        anomalies.index,
+        anomalies[value_col],
+        color="red",
+        s=30,
+        zorder=5,
+        label="Anomaly",
+    )
 
-        plt.tight_layout()
-        plt.savefig(output_path, dpi=300, bbox_inches="tight")
-        plt.close()
+    ax.set_xlabel("Date")
+    ax.set_ylabel(value_col.replace("_", " ").title())
+    ax.set_title(
+        f"Anomaly Detection in {value_col.replace('_', ' ').title()} (n={len(anomalies)})"
+    )
+    ax.legend(frameon=False)
+
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.close()
 
 
 def main():
