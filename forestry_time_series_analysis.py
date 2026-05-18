@@ -23,8 +23,24 @@ Output
 """
 
 import logging
+from dataclasses import dataclass
+from pathlib import Path
 
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 import signalplot
+from sklearn.ensemble import IsolationForest, RandomForestClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    mean_absolute_error,
+    mean_squared_error,
+)
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+from statsmodels.tsa.arima.model import ARIMA
 
 
 def load_config(config_path=None):
@@ -39,20 +55,16 @@ def load_config(config_path=None):
         return _yaml.safe_load(_f) or {}
 
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
 def align_temporal_data(df_dict, target_freq="D"):
     """
     Align multiple time series to common frequency
-
     Parameters:
     df_dict: Dict of {name: DataFrame} with datetime index
     target_freq: 'D' (daily), 'W' (weekly), 'M' (monthly)
-
     Returns:
     DataFrame with aligned series
     """
@@ -74,12 +86,10 @@ def align_temporal_data(df_dict, target_freq="D"):
 def handle_missing_values(series, method="interpolate", max_gap=7):
     """
     Handle missing values in time series
-
     Parameters:
     series: pandas Series with datetime index
     method: 'forward', 'interpolate', 'seasonal', 'drop'
     max_gap: Maximum consecutive missing values to fill
-
     Returns:
     Series with missing values handled
     """
@@ -97,12 +107,10 @@ def handle_missing_values(series, method="interpolate", max_gap=7):
 def detect_outliers(series, method="iqr", threshold=3):
     """
     Detect outliers in time series
-
     Parameters:
     series: pandas Series
     method: 'iqr' (interquartile range) or 'zscore'
     threshold: IQR multiplier or z-score cutoff
-
     Returns:
     Boolean mask of outliers
     """
@@ -118,18 +126,15 @@ def detect_outliers(series, method="iqr", threshold=3):
         return z_scores > threshold
 
 
-from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 
 def scale_features(df, method="standard", feature_cols=None):
     """
     Normalize features for modeling
-
     Parameters:
     df: DataFrame with features
     method: 'standard' (mean=0, std=1) or 'minmax' (range [0,1])
     feature_cols: Columns to scale (None = all numeric)
-
     Returns:
     Scaled DataFrame and fitted scaler object
     """
@@ -143,18 +148,15 @@ def scale_features(df, method="standard", feature_cols=None):
 
     df_scaled = df.copy()
     df_scaled[feature_cols] = scaler.fit_transform(df[feature_cols])
-
     return df_scaled, scaler
 
 
 def temporal_split(series, train_frac=0.8):
     """
     Split time series maintaining temporal order
-
     Parameters:
     series: pandas Series or DataFrame with datetime index
     train_frac: Fraction for training (0-1)
-
     Returns:
     train, test splits
     """
@@ -164,8 +166,6 @@ def temporal_split(series, train_frac=0.8):
     return train, test
 
 
-from dataclasses import dataclass
-from pathlib import Path
 
 
 @dataclass
@@ -175,43 +175,34 @@ class ForestryConfig:
     # Data paths
     data_path: str = "forest_data.csv"
     output_dir: str = "forestry_outputs"
-
     # Time series parameters
     time_col: str = "date"
     freq: str = "D"  # Daily
     train_split: float = 0.8
-
     # ARIMA parameters
     arima_order: tuple = (1, 1, 1)
     seasonal_order: tuple = (0, 0, 0, 0)  # (P, D, Q, s)
-
     # Random Forest parameters
     rf_n_estimators: int = 100
     rf_max_depth: int = None
     rf_random_state: int = 42
-
     # Isolation Forest parameters
     if_contamination: float = 0.1
     if_n_estimators: int = 100
     if_random_state: int = 42
-
     # Visualization parameters
     fig_dpi: int = 300
     fig_format: str = "png"
 
 
-import numpy as np
-import pandas as pd
 
 
 def load_forestry_data(cfg: ForestryConfig) -> pd.DataFrame:
     """
     Load and preprocess forestry time series data
-
     If data file doesn't exist, generate synthetic data for demonstration
     """
     data_path = Path(cfg.data_path)
-
     if not data_path.exists():
         logger.info(f"NOTE: {cfg.data_path} not found. Generating synthetic data.")
         return generate_synthetic_forest_data(cfg)
@@ -221,17 +212,14 @@ def load_forestry_data(cfg: ForestryConfig) -> pd.DataFrame:
     df[cfg.time_col] = pd.to_datetime(df[cfg.time_col])
     df = df.sort_values(cfg.time_col).reset_index(drop=True)
     df = df.set_index(cfg.time_col)
-
     # Handle missing values
     df = df.interpolate(method="linear", limit=7)
-
     return df
 
 
 def generate_synthetic_forest_data(cfg: ForestryConfig) -> pd.DataFrame:
     """
     Generate synthetic forest time series for demonstration
-
     Simulates 5 years of daily observations including:
     - Tree growth (cumulative with seasonal pattern)
     - Biomass accumulation
@@ -241,42 +229,28 @@ def generate_synthetic_forest_data(cfg: ForestryConfig) -> pd.DataFrame:
     - Fire risk (derived from climate variables)
     """
     np.random.seed(42)
-
     # Generate 5 years of daily data
     dates = pd.date_range("2020-01-01", "2024-12-31", freq="D")
     n = len(dates)
-
     # Day of year for seasonality
     doy = np.array([d.timetuple().tm_yday for d in dates])
-
     # Tree growth: cumulative with seasonal acceleration in summer
     seasonal_growth = 0.05 + 0.03 * np.sin(2 * np.pi * doy / 365)
     tree_growth = np.cumsum(seasonal_growth + np.random.randn(n) * 0.01)
-
     # Biomass: accumulation with seasonal pattern
-    biomass = 1000 + np.cumsum(
-        2 + 3 * np.sin(2 * np.pi * doy / 365) + np.random.randn(n) * 0.5
-    )
-
+    biomass = 1000 + np.cumsum(2 + 3 * np.sin(2 * np.pi * doy / 365) + np.random.randn(n) * 0.5)
     # Temperature: seasonal cycle (summer peak ~30°C, winter low ~10°C)
-    temperature = (
-        20 + 10 * np.sin(2 * np.pi * (doy - 80) / 365) + np.random.randn(n) * 2
-    )
-
+    temperature = 20 + 10 * np.sin(2 * np.pi * (doy - 80) / 365) + np.random.randn(n) * 2
     # Humidity: inverse seasonal (low in summer heat, high in winter)
     humidity = 60 + 10 * np.cos(2 * np.pi * (doy - 80) / 365) + np.random.randn(n) * 3
-
     # Wind speed: random with slight summer increase
     wind_speed = 5 + 2 * np.sin(2 * np.pi * doy / 365) + np.abs(np.random.randn(n) * 2)
-
     # NDVI: vegetation index (high in summer, low in winter for deciduous)
     ndvi = 0.6 + 0.3 * np.sin(2 * np.pi * (doy - 80) / 365) + np.random.randn(n) * 0.05
     ndvi = np.clip(ndvi, 0, 1)
-
     # Fire risk: logical combination of climate factors
     # High risk when: hot (>28°C), dry (<50% humidity), windy (>6 m/s)
     fire_risk = ((temperature > 28) & (humidity < 50) & (wind_speed > 6)).astype(int)
-
     # Create DataFrame
     df = pd.DataFrame(
         {
@@ -290,24 +264,18 @@ def generate_synthetic_forest_data(cfg: ForestryConfig) -> pd.DataFrame:
             "fire_risk": fire_risk,
         }
     )
-
     df = df.set_index("date")
-
     return df
 
 
-from sklearn.metrics import mean_absolute_error, mean_squared_error
-from statsmodels.tsa.arima.model import ARIMA
 
 
 def arima_forecast(series: pd.Series, cfg: ForestryConfig) -> dict:
     """
     ARIMA forecasting for forestry time series
-
     Parameters:
     series: Time series to forecast (e.g., biomass)
     cfg: Configuration object
-
     Returns:
     Dictionary with forecast, metrics, and fitted model
     """
@@ -315,19 +283,15 @@ def arima_forecast(series: pd.Series, cfg: ForestryConfig) -> dict:
     train_size = int(len(series) * cfg.train_split)
     train = series.iloc[:train_size]
     test = series.iloc[train_size:]
-
     # Fit ARIMA model
     model = ARIMA(train, order=cfg.arima_order, seasonal_order=cfg.seasonal_order)
     fitted_model = model.fit()
-
     # Forecast
     forecast = fitted_model.forecast(steps=len(test))
-
     # Calculate metrics
     mae = mean_absolute_error(test, forecast)
     rmse = np.sqrt(mean_squared_error(test, forecast))
     mape = np.mean(np.abs((test - forecast) / test)) * 100
-
     return {
         "train": train,
         "test": test,
@@ -339,9 +303,6 @@ def arima_forecast(series: pd.Series, cfg: ForestryConfig) -> dict:
     }
 
 
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-from sklearn.model_selection import train_test_split
 
 
 def random_forest_classification(
@@ -349,20 +310,17 @@ def random_forest_classification(
 ) -> dict:
     """
     Random Forest classification for fire risk or other categorical prediction
-
     Parameters:
     df: DataFrame with features and target
     target_col: Name of target column (e.g., 'fire_risk')
     feature_cols: List of feature column names
     cfg: Configuration object
-
     Returns:
     Dictionary with model, predictions, and metrics
     """
     # Prepare data
     X = df[feature_cols].values
     y = df[target_col].values
-
     # Train/test split
     X_train, X_test, y_train, y_test = train_test_split(
         X,
@@ -371,7 +329,6 @@ def random_forest_classification(
         shuffle=False,
         random_state=cfg.rf_random_state,
     )
-
     # Train Random Forest
     model = RandomForestClassifier(
         n_estimators=cfg.rf_n_estimators,
@@ -379,20 +336,16 @@ def random_forest_classification(
         random_state=cfg.rf_random_state,
     )
     model.fit(X_train, y_train)
-
     # Predict
     y_pred = model.predict(X_test)
-
     # Metrics
     accuracy = accuracy_score(y_test, y_pred)
     report = classification_report(y_test, y_pred)
     cm = confusion_matrix(y_test, y_pred)
-
     # Feature importance
     feature_importance = pd.DataFrame(
         {"feature": feature_cols, "importance": model.feature_importances_}
     ).sort_values("importance", ascending=False)
-
     return {
         "model": model,
         "X_test": X_test,
@@ -405,7 +358,6 @@ def random_forest_classification(
     }
 
 
-from sklearn.ensemble import IsolationForest
 
 
 def isolation_forest_anomaly_detection(
@@ -413,40 +365,32 @@ def isolation_forest_anomaly_detection(
 ) -> dict:
     """
     Isolation Forest for detecting anomalous forest conditions
-
     Parameters:
     df: DataFrame with features
     feature_cols: List of feature columns to use
     cfg: Configuration object
-
     Returns:
     Dictionary with anomaly labels, scores, and statistics
     """
     # Prepare features
     X = df[feature_cols].values
-
     # Train Isolation Forest
     model = IsolationForest(
         contamination=cfg.if_contamination,
         n_estimators=cfg.if_n_estimators,
         random_state=cfg.if_random_state,
     )
-
     # Predict anomalies (-1 = anomaly, 1 = normal)
     predictions = model.fit_predict(X)
-
     # Anomaly scores (lower = more anomalous)
     scores = model.decision_function(X)
-
     # Add to DataFrame
     df_result = df.copy()
     df_result["anomaly"] = predictions
     df_result["anomaly_score"] = scores
-
     # Statistics
     n_anomalies = np.sum(predictions == -1)
     anomaly_rate = n_anomalies / len(predictions)
-
     return {
         "model": model,
         "predictions": predictions,
@@ -457,9 +401,6 @@ def isolation_forest_anomaly_detection(
     }
 
 
-import matplotlib.pyplot as plt
-import seaborn as sns
-import yaml
 
 # Configure matplotlib for publication-quality figures
 signalplot.apply(font_family="serif")
@@ -470,10 +411,7 @@ def plot_arima_forecast(results: dict, output_path: str, plot: bool = False):
     if not plot:
         return
 
-    fig, ax = plt.subplots(
-        figsize=tuple(config.get("output", {}).get("figsize", [12, 6]))
-    )
-
+    fig, ax = plt.subplots(figsize=tuple(config.get("output", {}).get("figsize", [12, 6])))
     # Plot training data
     ax.plot(
         results["train"].index,
@@ -482,7 +420,6 @@ def plot_arima_forecast(results: dict, output_path: str, plot: bool = False):
         color="black",
         linewidth=1,
     )
-
     # Plot test data
     ax.plot(
         results["test"].index,
@@ -491,7 +428,6 @@ def plot_arima_forecast(results: dict, output_path: str, plot: bool = False):
         color="forestgreen",
         linewidth=1.5,
     )
-
     # Plot forecast
     ax.plot(
         results["test"].index,
@@ -501,28 +437,23 @@ def plot_arima_forecast(results: dict, output_path: str, plot: bool = False):
         linestyle="--",
         linewidth=1.5,
     )
-
     ax.set_xlabel("Date")
     ax.set_ylabel("Biomass (Mg/ha)")
     ax.set_title(
         f"ARIMA Biomass Forecast (MAE: {results['mae']:.2f}, MAPE: {results['mape']:.2f}%)"
     )
     ax.legend(frameon=False)
-
     plt.tight_layout()
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.close()
 
 
-def plot_feature_importance(
-    feature_importance: pd.DataFrame, output_path: str, plot: bool = False
-):
+def plot_feature_importance(feature_importance: pd.DataFrame, output_path: str, plot: bool = False):
     """Plot Random Forest feature importance"""
     if not plot:
         return
 
     fig, ax = plt.subplots(figsize=(8, 6))
-
     ax.barh(
         feature_importance["feature"],
         feature_importance["importance"],
@@ -531,7 +462,6 @@ def plot_feature_importance(
     ax.set_xlabel("Importance")
     ax.set_title("Feature Importance for Fire Risk Prediction")
     ax.invert_yaxis()
-
     plt.tight_layout()
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.close()
@@ -543,7 +473,6 @@ def plot_anomalies(df_with_anomalies: pd.DataFrame, value_col: str, output_path:
         return
 
     fig, ax = plt.subplots(figsize=(14, 6))
-
     # Normal points
     normal = df_with_anomalies[df_with_anomalies["anomaly"] == 1]
     ax.plot(
@@ -553,7 +482,6 @@ def plot_anomalies(df_with_anomalies: pd.DataFrame, value_col: str, output_path:
         linewidth=0.8,
         label="Normal",
     )
-
     # Anomalies
     anomalies = df_with_anomalies[df_with_anomalies["anomaly"] == -1]
     ax.scatter(
@@ -564,14 +492,10 @@ def plot_anomalies(df_with_anomalies: pd.DataFrame, value_col: str, output_path:
         zorder=5,
         label="Anomaly",
     )
-
     ax.set_xlabel("Date")
     ax.set_ylabel(value_col.replace("_", " ").title())
-    ax.set_title(
-        f"Anomaly Detection in {value_col.replace('_', ' ').title()} (n={len(anomalies)})"
-    )
+    ax.set_title(f"Anomaly Detection in {value_col.replace('_', ' ').title()} (n={len(anomalies)})")
     ax.legend(frameon=False)
-
     plt.tight_layout()
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.close()
@@ -579,21 +503,17 @@ def plot_anomalies(df_with_anomalies: pd.DataFrame, value_col: str, output_path:
 
 def main():
     """Main analysis pipeline"""
-
     # Configuration
     cfg = ForestryConfig()
-
     # Create output directory
     output_dir = Path(cfg.output_dir)
     output_dir.mkdir(exist_ok=True)
-
     # Load data
     logger.info("Loading forestry data...")
     df = load_forestry_data(cfg)
     logger.info(
         f"Loaded {len(df)} observations from {df.index.min().date()} to {df.index.max().date()}"
     )
-
     # 1. ARIMA Forecasting for Biomass
     logger.info("\n1. ARIMA Biomass Forecasting...")
     arima_results = arima_forecast(df["biomass"], cfg)
@@ -601,7 +521,6 @@ def main():
     logger.info(f"   RMSE: {arima_results['rmse']:.2f} Mg/ha")
     logger.info(f"   MAPE: {arima_results['mape']:.2f}%")
     plot_arima_forecast(arima_results, output_dir / "arima_biomass_forecast.png")
-
     # 2. Random Forest Fire Risk Classification
     logger.info("\n2. Random Forest Fire Risk Prediction...")
     rf_features = ["temperature", "humidity", "wind_speed"]
@@ -613,7 +532,6 @@ def main():
         rf_results["feature_importance"],
         output_dir / "fire_risk_feature_importance.png",
     )
-
     # 3. Isolation Forest Anomaly Detection
     logger.info("\n3. Isolation Forest Anomaly Detection...")
     if_features = ["temperature", "humidity", "wind_speed", "ndvi"]
@@ -626,14 +544,12 @@ def main():
         "temperature",
         output_dir / "anomaly_detection_temperature.png",
     )
-
     logger.info(f"\nAll outputs saved to {output_dir}/")
     logger.info("Analysis complete.")
 
 
 if __name__ == "__main__":
     main()
-
 
 if __name__ == "__main__":
     main()
