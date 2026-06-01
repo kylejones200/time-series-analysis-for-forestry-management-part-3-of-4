@@ -11,14 +11,7 @@ Sudden changes in vegetation index values, biomass estimates, or canopy cover ca
 
 By analyzing satellite imagery and remote sensing time series data, unauthorized deforestation and mining activities can be identified. Methods such as autoencoders and one-class SVMs can be leveraged for unsupervised anomaly detection, highlighting areas with unexpected land cover changes.
 
-## About
 
-Place the code for this article in this repository.
-The original article export is saved as `article.md`.
-
-## Files
-
-Add your `.ipynb`, `.py`, `.yaml`, `.js`, `.ts`, or other project files here.
 
 ## Disclaimer
 
