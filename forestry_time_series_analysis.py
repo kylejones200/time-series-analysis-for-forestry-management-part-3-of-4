@@ -29,7 +29,6 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import signalplot
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.metrics import (
     accuracy_score,
@@ -41,6 +40,8 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from statsmodels.tsa.arima.model import ARIMA
+
+plt.style.use(Path(__file__).with_name("article.mplstyle"))
 
 
 def load_config(config_path=None):
@@ -402,8 +403,6 @@ def isolation_forest_anomaly_detection(
 
 
 
-# Configure matplotlib for publication-quality figures
-signalplot.apply(font_family="serif")
 
 
 def plot_arima_forecast(results: dict, output_path: str, plot: bool = False):
